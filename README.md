@@ -11,7 +11,7 @@ Resolución de la Práctica A de la asignatura **Bioinformática**: análisis de
 
 ```
 .
-├── practica.ipynb                        Cuaderno con los tres ejercicios (código propio)
+├── practica-adn-a-arbol-filogenetico.ipynb   Cuaderno con los tres ejercicios (código propio)
 ├── material_partida/                     Código y datos proporcionados (no es código propio)
 │   ├── procesar_datos.py                 Validación, alineamiento, distancias p y UPGMA
 │   ├── generar_animacion.py              Figuras y animación de UPGMA
@@ -51,5 +51,5 @@ Resolución de la Práctica A de la asignatura **Bioinformática**: análisis de
    uv sync
    ```
 
-3. Abre `practica.ipynb` en VS Code o en Jupyter, selecciona el kernel del entorno `.venv` y ejecuta las celdas en orden. El cuaderno ejecuta los scripts proporcionados sobre una copia temporal y guarda las figuras en `figuras/`.
+3. Abre `practica-adn-a-arbol-filogenetico.ipynb` en VS Code o en Jupyter, selecciona el kernel del entorno `.venv` y ejecuta las celdas en orden. El cuaderno ejecuta los scripts proporcionados sobre una copia temporal y guarda las figuras en `figuras/`.
 4. Informe: compila `informe/informe.tex` con `pdflatex` (dos veces) desde la carpeta `informe/`.
