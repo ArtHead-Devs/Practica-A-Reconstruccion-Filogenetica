@@ -1,4 +1,0 @@
-iteracion,nodo_a,nodo_b,Q_min,rama_a,rama_b,nuevo_nodo,distancias_nuevo_nodo
-1,Pongo pygmaeus,Hylobates lar,-0.734760051,0.074902724,0.078145266,U1,"{""Homo sapiens"": 0.07036316449999998, ""Pan troglodytes"": 0.07263294399999999, ""Gorilla gorilla"": 0.07133592699999998}"
-2,Gorilla gorilla,U1,-0.352464332,0.052285992,0.019049935,U2,"{""Homo sapiens"": 0.05398832675, ""Pan troglodytes"": 0.05090791200000001}"
-3,union_final,,,,,,"{""Homo sapiens"": 0.044990272375, ""Pan troglodytes"": 0.041909857625000005, ""U2"": 0.008998054375000002}"
