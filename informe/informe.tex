@@ -21,7 +21,7 @@
 \maketitle
 
 \paragraph{Repositorio.}
-Código y documentación (cuaderno \texttt{practica.ipynb}):
+Código y documentación (cuaderno \texttt{practica-adn-a-arbol-filogenetico.ipynb}):
 \url{https://github.com/ArtHead-Devs/Practica-A-Reconstruccion-Filogenetica}
 (rama \texttt{develop}).
 
@@ -58,7 +58,7 @@ d(A\cup B,Z)=\frac{|A|\,d(A,Z)+|B|\,d(B,Z)}{|A|+|B|}
 
 \section{Implementación de Neighbor-Joining}
 
-El programa propio es la función \texttt{neighbor\_joining} del cuaderno \texttt{practica.ipynb}. No se llama a ninguna función de biblioteca que implemente NJ. \textbf{Bibliotecas:} NumPy (matrices), \texttt{csv}/\texttt{json}/\texttt{pathlib} (entrada y salida), y Matplotlib y Biopython (\texttt{Bio.Phylo}) solo para leer el Newick y dibujar el árbol.
+El programa propio es la función \texttt{neighbor\_joining} del cuaderno \texttt{practica-adn-a-arbol-filogenetico.ipynb}. No se llama a ninguna función de biblioteca que implemente NJ. \textbf{Bibliotecas:} NumPy (matrices), \texttt{csv}/\texttt{json}/\texttt{pathlib} (entrada y salida), y Matplotlib y Biopython (\texttt{Bio.Phylo}) solo para leer el Newick y dibujar el árbol.
 
 \textbf{Validación de la entrada.} Se exige matriz cuadrada, simétrica, de diagonal nula y sin valores negativos ni no finitos (tolerancia $10^{-9}$), nombres únicos y al menos tres taxones.
 
@@ -119,7 +119,7 @@ Longitud total & 0,31944 & 0,32028 \\
 
 \begin{itemize}
 \item \textbf{Proporcionado:} \texttt{procesar\_datos.py}, \texttt{generar\_animacion.py} y los datos de \texttt{material\_partida/}. Usan Biopython, NumPy, Matplotlib y Pillow.
-\item \textbf{Propio:} las celdas de \texttt{practica.ipynb}. Usan NumPy, Biopython (\texttt{Bio.Phylo}, y \texttt{DistanceTreeConstructor.nj} solo como referencia en la comparación), Matplotlib y \texttt{unittest}.
+\item \textbf{Propio:} las celdas de \texttt{practica-adn-a-arbol-filogenetico.ipynb}. Usan NumPy, Biopython (\texttt{Bio.Phylo}, y \texttt{DistanceTreeConstructor.nj} solo como referencia en la comparación), Matplotlib y \texttt{unittest}.
 \end{itemize}
 
 \end{document}
