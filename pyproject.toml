@@ -1,0 +1,12 @@
+[project]
+name = "practica-a-reconstruccion-filogenetica"
+version = "0.1.0"
+description = "Practica A: reconstruccion filogenetica (UPGMA vs Neighbor-Joining) con COX1 de cinco primates"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "biopython>=1.88",
+    "matplotlib>=3.11.2",
+    "numpy>=2.0",
+    "pillow>=11.0",
+]
