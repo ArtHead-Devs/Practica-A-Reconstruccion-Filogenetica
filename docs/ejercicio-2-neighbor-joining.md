@@ -24,4 +24,4 @@ Genera en `resultados/`: `arbol-nj.nwk`, `arbol-nj.png`, `iteraciones-nj.json` (
 (Homo_sapiens:0.044990272,Pan_troglodytes:0.041909858,(Gorilla_gorilla:0.052285992,(Pongo_pygmaeus:0.074902724,Hylobates_lar:0.078145266):0.019049935):0.008998054);
 ```
 
-La topología difiere de UPGMA en la posición de orangután y gibón (ver ejercicio 3).
+Sin enraizar, la topología coincide con la de UPGMA (ver ejercicio 3); cambian las longitudes de rama y el enraizamiento.
