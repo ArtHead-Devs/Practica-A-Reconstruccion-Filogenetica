@@ -10,7 +10,7 @@
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 
-\graphicspath{{../resultados/}{../material_partida/imagenes/}}
+\graphicspath{{../figuras/}}
 
 \title{Práctica A: reconstrucción filogenética\\[2pt]
 \large Análisis del código proporcionado, Neighbor-Joining propio y comparación con UPGMA}
@@ -21,7 +21,7 @@
 \maketitle
 
 \paragraph{Repositorio.}
-Código y documentación:
+Código y documentación (cuaderno \texttt{practica.ipynb}):
 \url{https://github.com/ArtHead-Devs/Practica-A-Reconstruccion-Filogenetica}
 (rama \texttt{develop}).
 
@@ -58,7 +58,7 @@ d(A\cup B,Z)=\frac{|A|\,d(A,Z)+|B|\,d(B,Z)}{|A|+|B|}
 
 \section{Implementación de Neighbor-Joining}
 
-El programa propio es \texttt{neighbor\_joining.py}. No se llama a ninguna función de biblioteca que implemente NJ. \textbf{Bibliotecas:} NumPy (matrices), \texttt{csv}/\texttt{json}/\texttt{pathlib} (entrada y salida), y Matplotlib y Biopython (\texttt{Bio.Phylo}) solo para leer el Newick y dibujar el árbol.
+El programa propio es la función \texttt{neighbor\_joining} del cuaderno \texttt{practica.ipynb}. No se llama a ninguna función de biblioteca que implemente NJ. \textbf{Bibliotecas:} NumPy (matrices), \texttt{csv}/\texttt{json}/\texttt{pathlib} (entrada y salida), y Matplotlib y Biopython (\texttt{Bio.Phylo}) solo para leer el Newick y dibujar el árbol.
 
 \textbf{Validación de la entrada.} Se exige matriz cuadrada, simétrica, de diagonal nula y sin valores negativos ni no finitos (tolerancia $10^{-9}$), nombres únicos y al menos tres taxones.
 
@@ -72,7 +72,7 @@ b_i=\frac{d_{ij}}{2}+\frac{r_i-r_j}{2(n-2)},\qquad b_j=d_{ij}-b_i ,
 \]
 y la distancia del nuevo nodo $u$ a cada $k$ es $d_{uk}=(d_{ik}+d_{jk}-d_{ij})/2$. Con tres nodos restantes $(a,b,c)$ se unen en un nodo central con ramas $(d_{ab}+d_{ac}-d_{bc})/2$ y análogas. El árbol es no enraizado y se exporta en Newick.
 
-\textbf{Trazabilidad.} Cada iteración se guarda en \texttt{iteraciones-nj.json} y \texttt{.csv} (matriz, $r$, $Q$, par elegido, ramas y distancias nuevas). Con COX1: iteración 1, \emph{Pongo pygmaeus} + \emph{Hylobates lar} ($Q_{\min}=-0{,}73476$; ramas 0,07490 y 0,07815); iteración 2, \emph{Gorilla gorilla} + $U_1$ ($Q_{\min}=-0{,}35246$; ramas 0,05229 y 0,01905); unión final de \emph{Homo sapiens} (0,04499), \emph{Pan troglodytes} (0,04191) y $U_2$ (0,00900).
+\textbf{Trazabilidad.} Cada iteración se imprime en el cuaderno ($r$, $Q$, par elegido, ramas y distancias al nuevo nodo). Con COX1: iteración 1, \emph{Pongo pygmaeus} + \emph{Hylobates lar} ($Q_{\min}=-0{,}73476$; ramas 0,07490 y 0,07815); iteración 2, \emph{Gorilla gorilla} + $U_1$ ($Q_{\min}=-0{,}35246$; ramas 0,05229 y 0,01905); unión final de \emph{Homo sapiens} (0,04499), \emph{Pan troglodytes} (0,04191) y $U_2$ (0,00900).
 
 \begin{figure}[h]
 \centering
@@ -82,11 +82,11 @@ y la distancia del nuevo nodo $u$ a cada $k$ es $d_{uk}=(d_{ik}+d_{jk}-d_{ij})/2
 
 \section{Verificación y comparación}
 
-\textbf{Matriz de prueba.} Con el ejemplo clásico de cinco taxones $a$--$e$ (árbol conocido: $a$-$u$ 2, $b$-$u$ 3, $u$-$v$ 3, $c$-$v$ 4, $v$-$w$ 2, $d$-$w$ 2, $e$-$w$ 1), \texttt{tests/test\_nj.py} comprueba que la primera unión es $(a,b)$ con ramas 2 y 3, que las distancias entre hojas recuperan exactamente la matriz (es aditiva), que se rechazan las matrices inválidas y el caso de tres taxones. Las cuatro pruebas pasan.
+\textbf{Matriz de prueba.} Con el ejemplo clásico de cinco taxones $a$--$e$ (árbol conocido: $a$-$u$ 2, $b$-$u$ 3, $u$-$v$ 3, $c$-$v$ 4, $v$-$w$ 2, $d$-$w$ 2, $e$-$w$ 1), el cuaderno comprueba que la primera unión es $(a,b)$ con ramas 2 y 3, que las distancias entre hojas recuperan exactamente la matriz (es aditiva), que se rechazan las matrices inválidas y el caso de tres taxones. Las cuatro pruebas pasan.
 
 \textbf{Implementación de referencia.} Frente a \texttt{DistanceTreeConstructor.nj} de Biopython, el NJ propio da las mismas biparticiones y una diferencia máxima de $8{,}75\cdot10^{-10}$ en las distancias entre hojas; la longitud total es 0,320282 en ambos. Como distintos Newick pueden describir el mismo árbol no enraizado, se comparan biparticiones y distancias entre hojas, no cadenas.
 
-\textbf{UPGMA frente a NJ} (\texttt{comparar.py}, mismas distancias).
+\textbf{UPGMA frente a NJ} (cuaderno, mismas distancias).
 
 \begin{table}[h]
 \centering
@@ -119,7 +119,7 @@ Longitud total & 0,31944 & 0,32028 \\
 
 \begin{itemize}
 \item \textbf{Proporcionado:} \texttt{procesar\_datos.py}, \texttt{generar\_animacion.py} y los datos de \texttt{material\_partida/}. Usan Biopython, NumPy, Matplotlib y Pillow.
-\item \textbf{Propio:} \texttt{neighbor\_joining.py}, \texttt{comparar.py} y \texttt{tests/test\_nj.py}. Usan NumPy, Biopython (\texttt{Bio.Phylo}, y \texttt{DistanceTreeConstructor.nj} solo como referencia en la comparación), Matplotlib y \texttt{unittest}.
+\item \textbf{Propio:} las celdas de \texttt{practica.ipynb}. Usan NumPy, Biopython (\texttt{Bio.Phylo}, y \texttt{DistanceTreeConstructor.nj} solo como referencia en la comparación), Matplotlib y \texttt{unittest}.
 \end{itemize}
 
 \end{document}
