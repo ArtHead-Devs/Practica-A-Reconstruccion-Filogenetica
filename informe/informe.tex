@@ -105,7 +105,6 @@ El objetivo es reconstruir el árbol filogenético de cinco primates (humano, ch
 \begin{itemize}
     \item \textbf{Entrada de NJ:} la matriz \verb|distancias.csv| generada por \verb|procesar_datos.py|, como permite el enunciado.
     \item \textbf{Algoritmo propio:} NumPy se usa solo para operar con matrices; \verb|DistanceTreeConstructor.nj| de Biopython solo sirve de referencia en la comparación.
-    \item \textbf{Un único cuaderno:} todo el código propio está en \verb|ejercicios.ipynb|, ejecutado de principio a fin con las salidas guardadas.
     \item \textbf{Comparación por biparticiones:} un mismo árbol no enraizado admite varios textos Newick, así que se compara su estructura y no el texto.
 \end{itemize}
 
@@ -189,17 +188,15 @@ b_i = \frac{d_{ij}}{2} + \frac{r_i - r_j}{2(n-2)}, \qquad b_j = d_{ij} - b_i, \q
 \end{gather*}
 Se unen los nodos $i$ y $j$ con $Q$ mínimo, con ramas $b_i$ y $b_j$, y se sustituyen por el nodo $u$, cuya distancia a cada nodo $k$ es $d_{uk}$. Los tres últimos nodos se unen a un nodo central. Restar $r_i$ y $r_j$ descuenta lo lejos que está cada nodo de todos los demás, de modo que un linaje rápido no se confunde con uno lejano. El Código~\ref{lst:nj} es el núcleo del bucle; la función completa, con el registro de iteraciones y la construcción del Newick, está en el cuaderno.
 
-\begin{lstlisting}[language=Python, caption={Núcleo del bucle de \texttt{neighbor\_joining} (código propio).}, label={lst:nj}]
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, caption={Núcleo del bucle de \texttt{neighbor\_joining} (código propio).}, label={lst:nj}]
 while len(nodos) > 3:
     n = len(nodos)
     r = d.sum(axis=1)
     q = (n - 2) * d - r[:, None] - r[None, :]
     np.fill_diagonal(q, np.inf)
     i, j = sorted(np.unravel_index(np.argmin(q), q.shape))
-
     rama_i = d[i, j] / 2 + (r[i] - r[j]) / (2 * (n - 2))
     rama_j = d[i, j] - rama_i
-
     resto = [k for k in range(n) if k not in (i, j)]
     d_nuevo = np.array([(d[i, k] + d[j, k] - d[i, j]) / 2 for k in resto])
     d = np.block([[d[np.ix_(resto, resto)], d_nuevo[:, None]],
@@ -248,7 +245,6 @@ NJ no une primero a humano y chimpancé, el par con menor distancia, sino a oran
 \label{sec:verificacion}
 
 \subsection{Matrices de prueba}
-Para comprobar que el algoritmo es correcto se usan matrices cuyo resultado se conoce de antemano:
 \begin{itemize}
     \item \textbf{Matriz de prueba de cinco taxones:} procede de un árbol conocido, por lo que es aditiva (cada distancia es la suma de las ramas del camino, por ejemplo $d(a,b) = 2+3 = 5$) y NJ debe recuperarlo exactamente. La implementación une primero $a$ y $b$ con ramas 2 y 3, y las diez distancias medidas sobre el árbol coinciden con la matriz.
     \item \textbf{Caso de tres taxones:} con $d_{ab}=3$, $d_{ac}=4$ y $d_{bc}=5$ las ramas son 1, 2 y 3, como se espera.
@@ -256,12 +252,7 @@ Para comprobar que el algoritmo es correcto se usan matrices cuyo resultado se c
 \end{itemize}
 
 \subsection{Contraste con Biopython}
-El árbol propio se compara con el de \verb|DistanceTreeConstructor.nj| sobre la misma matriz. Como un mismo árbol no enraizado puede escribirse con varios Newick, por ejemplo \texttt{(A,B,(C,D));} y \texttt{(C,D,(A,B));}, no se comparan los textos, sino:
-\begin{itemize}
-    \item \textbf{Topología:} las biparticiones, es decir, los dos grupos de especies que quedan al cortar cada rama interna. Los dos árboles tienen las mismas: \{Orangután, Gibón\} y \{Gorila, Orangután, Gibón\}.
-    \item \textbf{Longitudes de rama:} la distancia entre cada par de especies medida sobre cada árbol. La diferencia máxima es $8{,}75\cdot10^{-10}$, debida al redondeo a nueve decimales del Newick, y la longitud total es 0,320282 en los dos.
-\end{itemize}
-Los dos árboles son, por tanto, el mismo, y la implementación propia reproduce la de referencia.
+Un mismo árbol no enraizado puede escribirse con varios Newick, por ejemplo \texttt{(A,B,(C,D));} y \texttt{(C,D,(A,B));}, así que el árbol propio y el de \verb|DistanceTreeConstructor.nj| no se comparan por su texto. La topología se compara por sus biparticiones, los dos grupos de especies que quedan al cortar cada rama interna: los dos árboles tienen las mismas, \{Orangután, Gibón\} y \{Gorila, Orangután, Gibón\}. Las longitudes de rama se comparan con la distancia entre cada par de especies medida sobre cada árbol: la diferencia máxima es $8{,}75\cdot10^{-10}$, por el redondeo a nueve decimales del Newick, y la longitud total es 0,320282 en los dos. Por tanto, la implementación propia reproduce la de referencia.
 
 % === APARTADO 5: Comparación ===
 \section{Comparación entre UPGMA y Neighbor-Joining}
@@ -289,41 +280,7 @@ Error total frente a la matriz p & 0,03221 & 0,02886 \\
 \label{tab:comparacion}
 \end{table}
 
-La Tabla~\ref{tab:pares} mide, para cada par de especies, la distancia sobre cada árbol (la suma de las ramas del camino entre ellas) y la compara con la distancia p. El error total de la Tabla~\ref{tab:comparacion} es la suma de esas diferencias en valor absoluto.
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{|l|c|c|c|}
-\hline
-\textbf{Pareja} & \textbf{p observada} & \textbf{UPGMA} & \textbf{NJ} \\
-\hline
-Humano -- Chimpancé & 0,0869 & 0,0869 & 0,0869 \\
-\hline
-Humano -- Gorila & 0,1089 & 0,1047 & 0,1063 \\
-\hline
-Humano -- Orangután & 0,1446 & 0,1463 & 0,1479 \\
-\hline
-Humano -- Gibón & 0,1492 & 0,1505 & 0,1512 \\
-\hline
-Chimpancé -- Gorila & 0,1005 & 0,1047 & 0,1032 \\
-\hline
-Chimpancé -- Orangután & 0,1433 & 0,1463 & 0,1449 \\
-\hline
-Chimpancé -- Gibón & 0,1550 & 0,1505 & 0,1481 \\
-\hline
-Gorila -- Orangután & 0,1511 & 0,1463 & 0,1462 \\
-\hline
-Gorila -- Gibón & 0,1446 & 0,1505 & 0,1495 \\
-\hline
-Orangután -- Gibón & 0,1530 & 0,1505 & 0,1530 \\
-\hline
-\end{tabular}
-\caption{Distancia entre cada par de especies: observada y medida sobre cada árbol.}
-\label{tab:pares}
-\end{table}
-
-UPGMA asigna la misma distancia a todas las especies que se unen a un grupo en el mismo paso, por ejemplo 0,1047 del gorila al humano y al chimpancé, aunque las observadas son 0,1089 y 0,1005. NJ puede dar a cada linaje una rama distinta y por eso se ajusta algo mejor. La diferencia de raíz es solo de representación: sin raíz, los dos árboles tienen la misma forma.
+El error total es la suma, para cada par de especies, de la diferencia entre la distancia medida sobre el árbol (la suma de las ramas del camino) y la distancia p. UPGMA asigna la misma distancia a las especies que se unen a un grupo en el mismo paso, por ejemplo 0,1047 del gorila al humano y al chimpancé, aunque las observadas son 0,1089 y 0,1005. NJ puede dar a cada linaje una rama distinta y por eso se ajusta algo mejor. La diferencia de raíz es solo de representación: sin raíz, los dos árboles tienen la misma forma.
 
 \subsection{Hipótesis del reloj molecular}
 UPGMA supone un reloj molecular estricto: todos los linajes acumulan mutaciones a la misma velocidad, de modo que la distancia es proporcional al tiempo y todas las hojas equidistan de la raíz. NJ no lo exige, porque el término $-r_i-r_j$ compensa que un linaje cambie más rápido, y recupera el árbol correcto con cualquier matriz aditiva, como mostró la prueba. Los dos métodos pueden dar topologías distintas cuando las velocidades son muy desiguales (UPGMA puede agrupar dos linajes lentos que no son hermanos), cuando la matriz no es aditiva por ruido o saturación, o ante empates. Aquí coinciden porque las velocidades de los cinco primates son parecidas.
