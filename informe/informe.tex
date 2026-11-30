@@ -111,7 +111,7 @@ El objetivo es reconstruir el árbol filogenético de cinco primates (humano, ch
 \subsection{Recursos y autoría del código}
 La Tabla~\ref{tab:recursos} indica las bibliotecas utilizadas, distingue el código proporcionado del propio e incluye el enlace al repositorio, donde están el código y la documentación.
 
-\begin{table}[H]
+\begin{table}[htb]
 \centering
 \small
 \begin{tabular}{|p{3.4cm}|p{10.6cm}|}
@@ -139,7 +139,6 @@ Datos & Genomas mitocondriales de NCBI: NC\_012920.1, NC\_001643.1, NC\_001645.1
 \section{Revisión del código proporcionado}
 \label{sec:revision}
 
-\subsection{Entradas, salidas y etapas}
 \verb|procesar_datos.py| lee los cinco registros GenBank y genera la validación, las secuencias, el alineamiento, las matrices de diferencias y distancias, las iteraciones de UPGMA, el árbol en Newick y \verb|resultados.json|. Solo depende de Biopython. \verb|generar_animacion.py| lee \verb|resultados.json| y \verb|arbol-upgma.nwk| y genera la figura del árbol y una animación GIF, con NumPy, Matplotlib, Pillow y Biopython. Ambos se ejecutaron en orden sobre una copia temporal: terminan sin errores y los ficheros regenerados son idénticos a los proporcionados.
 
 \begin{itemize}
@@ -151,7 +150,7 @@ Datos & Genomas mitocondriales de NCBI: NC\_012920.1, NC\_001643.1, NC\_001645.1
 
 La Tabla~\ref{tab:distancias} es la matriz \verb|distancias.csv|, el punto de partida común de UPGMA y de NJ. Humano y chimpancé son el par más cercano, y orangután y gibón están lejos de todas las demás especies.
 
-\begin{table}[H]
+\begin{table}[htb]
 \centering
 \small
 \begin{tabular}{|l|c|c|c|c|c|}
@@ -173,14 +172,12 @@ La Tabla~\ref{tab:distancias} es la matriz \verb|distancias.csv|, el punto de pa
 \label{tab:distancias}
 \end{table}
 
-\subsection{Bucle principal de UPGMA}
-El bucle de UPGMA (líneas 63 a 72) se repite mientras quede más de un grupo. En la línea 66 elige la pareja de grupos con menor distancia. En la línea 67 recalcula la distancia del grupo nuevo como media ponderada por tamaño, $d(A \cup B, Z) = \big(|A|\,d(A,Z) + |B|\,d(B,Z)\big)/\big(|A|+|B|\big)$. En las líneas 66 y 69 coloca el nodo a una altura $h = d/2$, y cada rama mide $h$ menos la altura del hijo, por lo que el árbol es ultramétrico.
+\textbf{Bucle principal de UPGMA.} El bucle de UPGMA (líneas 63 a 72) se repite mientras quede más de un grupo. En la línea 66 elige la pareja de grupos con menor distancia. En la línea 67 recalcula la distancia del grupo nuevo como media ponderada por tamaño, $d(A \cup B, Z) = \big(|A|\,d(A,Z) + |B|\,d(B,Z)\big)/\big(|A|+|B|\big)$. En las líneas 66 y 69 coloca el nodo a una altura $h = d/2$, y cada rama mide $h$ menos la altura del hijo, por lo que el árbol es ultramétrico.
 
 % === APARTADO 3: Implementación de NJ ===
 \section{Implementación de Neighbor-Joining}
 \label{sec:nj}
 
-\subsection{Algoritmo}
 \verb|validar_matriz| comprueba, con tolerancia $10^{-9}$, que la matriz es cuadrada, simétrica, con diagonal nula y sin negativos, y lanza un \verb|ValueError| si no. \verb|neighbor_joining| repite, mientras queden más de tres nodos:
 \begin{gather*}
 r_i = \sum_k d_{ik}, \qquad Q_{ij} = (n-2)\,d_{ij} - r_i - r_j, \\
@@ -203,10 +200,9 @@ while len(nodos) > 3:
                   [d_nuevo[None, :], np.zeros((1, 1))]])
 \end{lstlisting}
 
-\subsection{Resultado con COX1}
 El árbol se exporta en \verb|resultados/arbol-nj.nwk| y cada iteración ($r$, $Q$, par elegido, ramas y distancias nuevas) se muestra en el cuaderno y se guarda en \verb|resultados/iteraciones-nj.csv| (Tabla~\ref{tab:iter-nj}).
 
-\begin{table}[H]
+\begin{table}[htb]
 \centering
 \small
 \begin{tabular}{|p{1.5cm}|p{4.4cm}|p{1.9cm}|p{5.2cm}|}
@@ -226,7 +222,7 @@ Final & Humano, Chimpancé y U2 & --- & 0,04499; 0,04191 y 0,00900 \\
 
 NJ no une primero a humano y chimpancé, el par con menor distancia, sino a orangután y gibón: son las especies con mayor $r$ y $Q$ lo compensa. La Figura~\ref{fig:arboles} muestra los dos árboles.
 
-\begin{figure}[H]
+\begin{figure}[htb]
 \centering
 \begin{minipage}{0.49\textwidth}
     \centering
@@ -244,21 +240,19 @@ NJ no une primero a humano y chimpancé, el par con menor distancia, sino a oran
 \section{Verificación de la implementación}
 \label{sec:verificacion}
 
-\subsection{Matrices de prueba}
 \begin{itemize}
     \item \textbf{Matriz de prueba de cinco taxones:} procede de un árbol conocido, por lo que es aditiva (cada distancia es la suma de las ramas del camino, por ejemplo $d(a,b) = 2+3 = 5$) y NJ debe recuperarlo exactamente. La implementación une primero $a$ y $b$ con ramas 2 y 3, y las diez distancias medidas sobre el árbol coinciden con la matriz.
     \item \textbf{Caso de tres taxones:} con $d_{ab}=3$, $d_{ac}=4$ y $d_{bc}=5$ las ramas son 1, 2 y 3, como se espera.
     \item \textbf{Matrices incorrectas:} se rechazan la no cuadrada, la asimétrica, la de diagonal no nula y la de valores negativos.
 \end{itemize}
 
-\subsection{Contraste con Biopython}
-Un mismo árbol no enraizado puede escribirse con varios Newick, por ejemplo \texttt{(A,B,(C,D));} y \texttt{(C,D,(A,B));}, así que el árbol propio y el de \verb|DistanceTreeConstructor.nj| no se comparan por su texto. La topología se compara por sus biparticiones, los dos grupos de especies que quedan al cortar cada rama interna: los dos árboles tienen las mismas, \{Orangután, Gibón\} y \{Gorila, Orangután, Gibón\}. Las longitudes de rama se comparan con la distancia entre cada par de especies medida sobre cada árbol: la diferencia máxima es $8{,}75\cdot10^{-10}$, por el redondeo a nueve decimales del Newick, y la longitud total es 0,320282 en los dos. Por tanto, la implementación propia reproduce la de referencia.
+\textbf{Contraste con Biopython.} Un mismo árbol no enraizado puede escribirse con varios Newick, por ejemplo \texttt{(A,B,(C,D));} y \texttt{(C,D,(A,B));}, así que el árbol propio y el de \verb|DistanceTreeConstructor.nj| no se comparan por su texto. La topología se compara por sus biparticiones, los dos grupos de especies que quedan al cortar cada rama interna: los dos árboles tienen las mismas, \{Orangután, Gibón\} y \{Gorila, Orangután, Gibón\}. Las longitudes de rama se comparan con la distancia entre cada par de especies medida sobre cada árbol: la diferencia máxima es $8{,}75\cdot10^{-10}$, por el redondeo a nueve decimales del Newick, y la longitud total es 0,320282 en los dos. Por tanto, la implementación propia reproduce la de referencia.
 
 % === APARTADO 5: Comparación ===
 \section{Comparación entre UPGMA y Neighbor-Joining}
 \label{sec:comparacion}
 
-\begin{table}[H]
+\begin{table}[htb]
 \centering
 \small
 \begin{tabular}{|p{3.4cm}|p{5.1cm}|p{5.1cm}|}
