@@ -135,6 +135,7 @@ Datos & Genomas mitocondriales de NCBI: NC\_012920.1, NC\_001643.1, NC\_001645.1
 \label{tab:recursos}
 \end{table}
 
+\clearpage
 % === APARTADO 2: Revisión del código proporcionado ===
 \section{Revisión del código proporcionado}
 \label{sec:revision}
@@ -172,8 +173,9 @@ La Tabla~\ref{tab:distancias} es la matriz \verb|distancias.csv|, el punto de pa
 \label{tab:distancias}
 \end{table}
 
-\textbf{Bucle principal de UPGMA.} El bucle de UPGMA (líneas 63 a 72) se repite mientras quede más de un grupo. En la línea 66 elige la pareja de grupos con menor distancia. En la línea 67 recalcula la distancia del grupo nuevo como media ponderada por tamaño, $d(A \cup B, Z) = \big(|A|\,d(A,Z) + |B|\,d(B,Z)\big)/\big(|A|+|B|\big)$. En las líneas 66 y 69 coloca el nodo a una altura $h = d/2$, y cada rama mide $h$ menos la altura del hijo, por lo que el árbol es ultramétrico.
+\textbf{Bucle principal de UPGMA.} El bucle de UPGMA (líneas 63 a 72) se repite mientras quede más de un grupo. En la línea 66 elige la pareja de grupos con menor distancia. En la línea 67 recalcula la distancia del grupo nuevo como media ponderada por tamaño, $d(A \cup B, Z) = \big(|A|\,d(A,Z) + |B|\,d(B,Z)\big)/\big(|A|+|B|\big)$. En las líneas 66 y 69 coloca el nodo a una altura $h = d/2$, y cada rama mide $h$ menos la altura del hijo, por lo que el árbol es ultramétrico (Figura~\ref{fig:arboles}, izquierda).
 
+\clearpage
 % === APARTADO 3: Implementación de NJ ===
 \section{Implementación de Neighbor-Joining}
 \label{sec:nj}
@@ -202,7 +204,7 @@ while len(nodos) > 3:
 
 El árbol se exporta en \verb|resultados/arbol-nj.nwk| y cada iteración ($r$, $Q$, par elegido, ramas y distancias nuevas) se muestra en el cuaderno y se guarda en \verb|resultados/iteraciones-nj.csv| (Tabla~\ref{tab:iter-nj}).
 
-\begin{table}[htb]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{|p{1.5cm}|p{4.4cm}|p{1.9cm}|p{5.2cm}|}
@@ -220,15 +222,16 @@ Final & Humano, Chimpancé y U2 & --- & 0,04499; 0,04191 y 0,00900 \\
 \label{tab:iter-nj}
 \end{table}
 
-NJ no une primero a humano y chimpancé, el par con menor distancia, sino a orangután y gibón: son las especies con mayor $r$ y $Q$ lo compensa. La Figura~\ref{fig:arboles} muestra los dos árboles.
+NJ no une primero a humano y chimpancé, el par con menor distancia, sino a orangután y gibón: son las especies con mayor $r$ y $Q$ lo compensa. La Figura~\ref{fig:arboles} compara el árbol resultante con el de UPGMA.
 
-\begin{figure}[htb]
+\clearpage
+\begin{figure}[H]
 \centering
-\begin{minipage}{0.49\textwidth}
+\begin{minipage}{0.38\textwidth}
     \centering
     \includegraphics[width=\textwidth]{arbol-upgma}
-\end{minipage}\hfill
-\begin{minipage}{0.49\textwidth}
+\end{minipage}\hspace{0.06\textwidth}%
+\begin{minipage}{0.38\textwidth}
     \centering
     \includegraphics[width=\textwidth]{arbol-nj}
 \end{minipage}
@@ -241,57 +244,59 @@ NJ no une primero a humano y chimpancé, el par con menor distancia, sino a oran
 \label{sec:verificacion}
 
 \begin{itemize}
-    \item \textbf{Matriz de prueba de cinco taxones:} procede de un árbol conocido, por lo que es aditiva (cada distancia es la suma de las ramas del camino, por ejemplo $d(a,b) = 2+3 = 5$) y NJ debe recuperarlo exactamente. La implementación une primero $a$ y $b$ con ramas 2 y 3, y las diez distancias medidas sobre el árbol coinciden con la matriz.
+    \item \textbf{Matriz de prueba de cinco taxones:} procede de un árbol conocido, así que es aditiva (cada distancia es la suma de las ramas del camino, por ejemplo $d(a,b) = 2+3 = 5$) y NJ debe recuperarlo exactamente: une primero $a$ y $b$ con ramas 2 y 3, y las diez distancias del árbol coinciden con la matriz.
     \item \textbf{Caso de tres taxones:} con $d_{ab}=3$, $d_{ac}=4$ y $d_{bc}=5$ las ramas son 1, 2 y 3, como se espera.
-    \item \textbf{Matrices incorrectas:} se rechazan la no cuadrada, la asimétrica, la de diagonal no nula y la de valores negativos.
+    \item \textbf{Matrices incorrectas:} se rechazan la no cuadrada, la asimétrica, la de diagonal no nula y la negativa.
 \end{itemize}
 
-\textbf{Contraste con Biopython.} Un mismo árbol no enraizado puede escribirse con varios Newick, por ejemplo \texttt{(A,B,(C,D));} y \texttt{(C,D,(A,B));}, así que el árbol propio y el de \verb|DistanceTreeConstructor.nj| no se comparan por su texto. La topología se compara por sus biparticiones, los dos grupos de especies que quedan al cortar cada rama interna: los dos árboles tienen las mismas, \{Orangután, Gibón\} y \{Gorila, Orangután, Gibón\}. Las longitudes de rama se comparan con la distancia entre cada par de especies medida sobre cada árbol: la diferencia máxima es $8{,}75\cdot10^{-10}$, por el redondeo a nueve decimales del Newick, y la longitud total es 0,320282 en los dos. Por tanto, la implementación propia reproduce la de referencia.
+\textbf{Contraste con Biopython.} Un mismo árbol no enraizado admite varios Newick, por ejemplo \texttt{(A,B,(C,D));} y \texttt{(C,D,(A,B));}, así que el árbol propio y el de \verb|DistanceTreeConstructor.nj| no se comparan por su texto. La topología se compara por sus biparticiones (los grupos de especies que quedan al cortar cada rama interna): ambos tienen \{Orangután, Gibón\} y \{Gorila, Orangután, Gibón\}. Las ramas se comparan con la distancia entre cada par de especies sobre cada árbol: la diferencia máxima es $8{,}75\cdot10^{-10}$, por el redondeo del Newick, y la longitud total es 0,320282 en los dos. La implementación propia reproduce, por tanto, la de referencia.
 
 % === APARTADO 5: Comparación ===
 \section{Comparación entre UPGMA y Neighbor-Joining}
 \label{sec:comparacion}
 
-\begin{table}[htb]
+\begin{table}[H]
 \centering
 \small
-\begin{tabular}{|p{3.4cm}|p{5.1cm}|p{5.1cm}|}
+\begin{tabular}{|p{3.0cm}|p{5.3cm}|p{5.3cm}|}
 \hline
 \textbf{Aspecto} & \textbf{UPGMA} & \textbf{NJ} \\
 \hline
 Agrupaciones & ((Humano, Chimpancé), Gorila), Orangután y Gibón & (Humano, Chimpancé), Gorila y (Orangután, Gibón) \\
 \hline
-Topología sin raíz & \multicolumn{2}{p{10.6cm}|}{La misma: biparticiones \{Orangután, Gibón\} y \{Gorila, Orangután, Gibón\}} \\
+Topología sin raíz & \multicolumn{2}{p{11.0cm}|}{La misma: biparticiones \{Orangután, Gibón\} y \{Gorila, Orangután, Gibón\}} \\
 \hline
-Raíz & Enraizado, entre el gibón y el resto & No enraizado, nodo central de tres ramas \\
+Raíz & Enraizado (entre gibón y resto) & No enraizado (nodo central) \\
 \hline
-Ramas de humano y chimpancé & Iguales: 0,04345 y 0,04345 & Distintas: 0,04499 y 0,04191 \\
+Ramas H y C & Iguales: 0,04345 y 0,04345 & Distintas: 0,04499 y 0,04191 \\
 \hline
-Error total frente a la matriz p & 0,03221 & 0,02886 \\
+Error frente a p & 0,03221 & 0,02886 \\
 \hline
 \end{tabular}
-\caption{UPGMA y NJ con la misma matriz de distancias.}
+\caption{UPGMA y NJ con la misma matriz de distancias (H: humano, C: chimpancé).}
 \label{tab:comparacion}
 \end{table}
 
-El error total es la suma, para cada par de especies, de la diferencia entre la distancia medida sobre el árbol (la suma de las ramas del camino) y la distancia p. UPGMA asigna la misma distancia a las especies que se unen a un grupo en el mismo paso, por ejemplo 0,1047 del gorila al humano y al chimpancé, aunque las observadas son 0,1089 y 0,1005. NJ puede dar a cada linaje una rama distinta y por eso se ajusta algo mejor. La diferencia de raíz es solo de representación: sin raíz, los dos árboles tienen la misma forma.
+\clearpage
+
+El error suma, para cada par de especies, la diferencia entre la distancia sobre el árbol y la distancia p. UPGMA iguala las distancias de las especies que se unen a un grupo (0,1047 del gorila al humano y al chimpancé, frente a 0,1089 y 0,1005 observadas), mientras que NJ da a cada linaje su propia rama. Sin raíz, los dos árboles son iguales.
 
 \subsection{Hipótesis del reloj molecular}
-UPGMA supone un reloj molecular estricto: todos los linajes acumulan mutaciones a la misma velocidad, de modo que la distancia es proporcional al tiempo y todas las hojas equidistan de la raíz. NJ no lo exige, porque el término $-r_i-r_j$ compensa que un linaje cambie más rápido, y recupera el árbol correcto con cualquier matriz aditiva, como mostró la prueba. Los dos métodos pueden dar topologías distintas cuando las velocidades son muy desiguales (UPGMA puede agrupar dos linajes lentos que no son hermanos), cuando la matriz no es aditiva por ruido o saturación, o ante empates. Aquí coinciden porque las velocidades de los cinco primates son parecidas.
+UPGMA supone un reloj molecular estricto: todos los linajes acumulan mutaciones a la misma velocidad, así que la distancia es proporcional al tiempo y todas las hojas equidistan de la raíz. NJ no lo exige: el término $-r_i-r_j$ compensa que un linaje cambie más rápido, y recupera el árbol correcto con cualquier matriz aditiva, como mostró la prueba. Pueden dar topologías distintas con velocidades muy desiguales (UPGMA puede agrupar dos linajes lentos que no son hermanos), con matrices no aditivas por ruido o saturación, o ante empates. Aquí coinciden porque las velocidades de los cinco primates son parecidas.
 
 \subsection{Limitaciones de las conclusiones}
 \begin{itemize}
     \item \textbf{Un solo gen mitocondrial:} se hereda solo por vía materna y no se recombina, así que refleja la historia de ese gen y no necesariamente la de las especies.
-    \item \textbf{Distancia p:} no corrige las sustituciones múltiples en una misma posición (infravalora las distancias grandes; Jukes-Cantor lo corregiría) y trata igual todas las posiciones del codón.
-    \item \textbf{Pocos datos y sin soporte estadístico:} cinco especies y sin \textit{bootstrap}. La posición del gorila depende de diferencias pequeñas (0,109 con el humano frente a 0,101 con el chimpancé), y las ramas están en unidades de p, no en años.
+    \item \textbf{Distancia p:} no corrige las sustituciones múltiples, por lo que infravalora las distancias grandes (Jukes-Cantor lo corregiría).
+    \item \textbf{Pocos datos:} cinco especies y sin \textit{bootstrap}; la posición del gorila depende de diferencias pequeñas (0,109 frente a 0,101).
 \end{itemize}
 
 % === APARTADO 6: Conclusiones ===
 \section{Conclusiones}
-Se ha implementado Neighbor-Joining sin funciones de biblioteca que lo resuelvan, se ha verificado con matrices de resultado conocido y frente a Biopython, y se ha comparado con el UPGMA proporcionado. Con COX1, los dos métodos recuperan la misma topología sin raíz: humano y chimpancé son las especies más próximas, seguidas del gorila, y orangután y gibón quedan más alejados. UPGMA da un árbol enraizado con ramas iguales para especies hermanas, y NJ uno no enraizado con una rama propia para cada linaje, que se ajusta mejor a los datos. Como mejoras, se podría usar una distancia corregida, añadir \textit{bootstrap}, enraizar el árbol NJ con una especie externa y ampliar el análisis a más genes y especies. Todo el trabajo se reproduce con \verb|uv sync| y ejecutando \verb|ejercicios.ipynb|.
+Se ha implementado Neighbor-Joining sin funciones de biblioteca que lo resuelvan, se ha verificado con matrices de resultado conocido y frente a Biopython, y se ha comparado con el UPGMA proporcionado. Con COX1 ambos recuperan la misma topología sin raíz: humano y chimpancé son las especies más próximas, seguidas del gorila, y orangután y gibón quedan más alejados. UPGMA da un árbol enraizado y ultramétrico, y NJ uno no enraizado que se ajusta mejor a los datos. Como mejoras, se podría usar una distancia corregida, añadir \textit{bootstrap} y ampliar el análisis a más genes y especies.
 
 % === APARTADO 7: DECLARACIÓN DE USO DE IA ===
 \section{Declaración de Uso de Inteligencia Artificial}
-Durante la elaboración de esta práctica se utilizó Inteligencia Artificial (Claude, de Anthropic) como herramienta de apoyo, para resolver dudas puntuales sobre los contenidos, ayudar a simplificar y revisar el código, mejorar la redacción y adaptar el contenido al formato LaTeX. Los autores fueron responsables de realizar la práctica, ejecutar y comprobar el código, analizar los resultados, verificar la información y elaborar las conclusiones finales.
+Durante la elaboración de esta práctica se utilizó Inteligencia Artificial (Claude, de Anthropic) como herramienta de apoyo, para resolver dudas sobre los contenidos, simplificar y revisar el código, mejorar la redacción y adaptar el contenido a LaTeX. Los autores fueron responsables de realizar la práctica, ejecutar y comprobar el código, analizar los resultados y elaborar las conclusiones.
 
 \end{document}
